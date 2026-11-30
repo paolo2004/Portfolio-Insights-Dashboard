@@ -8,38 +8,39 @@ import plotly.graph_objects as go
 import plotly.io as pio
 import streamlit as st
 
-# Categorical slots, in fixed order. Validated against the card surface
-# (#10151d) in dark mode: worst adjacent CVD deltaE 9.1, worst normal-vision
-# deltaE 19.2, all slots inside the dark lightness band and above 3:1 contrast.
+# Categorical slots, in fixed order, tuned for the white card surface.
+# Purple leads (the brand), lavender pairs with it like the reference bars,
+# then clearly separated hues for further series.
 #
-# Assign these in order and never cycle past slot 8. Only the first THREE are
-# safe when every colour is compared against every other (pie/donut) - past
-# that, use a sorted bar chart instead.
+# Assign these in order and never cycle past the last slot. Only the first
+# THREE are safe when every colour is compared against every other
+# (pie/donut) - past that, use a sorted bar chart instead.
 CATEGORICAL = [
-    "#4c8dff",  # blue
-    "#b8d3f8",  # light blue
-    "#d95926",  # orange
-    "#2aa877",  # green
-    "#c98500",  # yellow
-    "#d55181",  # magenta
-    "#008300",  # deep green
-    "#9085e9",  # violet
-    "#e66767",  # red
+    "#7c5cfc",  # purple
+    "#b9a8ff",  # lavender
+    "#2e2a47",  # ink
+    "#f59e0b",  # amber
+    "#14b8a6",  # teal
+    "#ec4899",  # pink
+    "#3b82f6",  # blue
+    "#a3a1b5",  # grey
+    "#ef4444",  # red
 ]
 
 # Semantic colours for profit/loss. These sit outside the categorical band on
-# purpose: they encode meaning, not identity, and are never used as series 4.
-POSITIVE = "#32c48d"
-NEGATIVE = "#ff647c"
-MIDPOINT = "#64748b"
+# purpose: they encode meaning, not identity.
+POSITIVE = "#22a55b"
+NEGATIVE = "#e5484d"
+MIDPOINT = "#c9c6d6"
 
 # Red -> grey -> green reads as a loss/gain axis. It is only legible because
 # the charts using it also encode the sign by position (bars diverge from
 # zero), so colour is reinforcement rather than the sole channel.
 DIVERGING = [NEGATIVE, MIDPOINT, POSITIVE]
 
-TEXT_SECONDARY = "#9aa4b2"
-GRID = "rgba(255,255,255,0.06)"
+TEXT_SECONDARY = "#716d86"
+GRID = "#efedf7"
+SURFACE = "#ffffff"
 
 
 def register_chart_theme():
@@ -50,12 +51,14 @@ def register_chart_theme():
                 paper_bgcolor="rgba(0,0,0,0)",
                 plot_bgcolor="rgba(0,0,0,0)",
                 colorway=CATEGORICAL,
-                font=dict(color=TEXT_SECONDARY, size=12),
+                font=dict(color=TEXT_SECONDARY, size=12, family="Plus Jakarta Sans, sans-serif"),
                 margin=dict(l=10, r=10, t=10, b=10),
                 hoverlabel=dict(
-                    bgcolor="#131a23",
-                    bordercolor="rgba(255,255,255,0.12)",
+                    bgcolor=SURFACE,
+                    bordercolor="#e7e3f5",
+                    font=dict(color="#17162a"),
                 ),
+                bargap=0.35,
                 legend=dict(
                     title=None,
                     orientation="h",
@@ -67,17 +70,18 @@ def register_chart_theme():
                 xaxis=dict(showgrid=False, zeroline=False),
                 yaxis=dict(
                     gridcolor=GRID,
-                    zerolinecolor="rgba(255,255,255,0.12)",
+                    zerolinecolor="#dcd8ec",
                 ),
                 colorscale=dict(diverging=DIVERGING),
             )
         )
-    pio.templates.default = "plotly_dark+tr"
+    pio.templates.default = "plotly_white+tr"
 
 
 def style_chart(fig, height=350):
     """Apply the per-figure settings the template cannot carry."""
-    fig.update_layout(height=height)
+    # Streamlit injects its own plot background, so clear it on each figure.
+    fig.update_layout(height=height, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)")
     return fig
 
 
@@ -90,6 +94,8 @@ def show_chart(fig, height=350, key=None):
     st.plotly_chart(
         style_chart(fig, height),
         width="stretch",
+        # theme=None lets the app-wide Plotly template apply instead of Streamlit's.
+        theme=None,
         config={"displayModeBar": False},
         key=key,
     )

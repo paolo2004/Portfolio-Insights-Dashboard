@@ -214,7 +214,7 @@ with breakdown_col1:
             names="type",
             hole=0.68,
         )
-        figure.update_traces(marker=dict(line=dict(color="#10151d", width=2)))
+        figure.update_traces(marker=dict(line=dict(color="#ffffff", width=2)))
         figure.update_layout(
             legend=dict(orientation="h", yanchor="top", y=-0.12, x=0, title=None),
         )

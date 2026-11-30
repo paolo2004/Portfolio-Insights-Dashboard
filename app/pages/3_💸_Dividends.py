@@ -131,7 +131,7 @@ with left_column:
             x="month",
             y="net_dividends",
             labels={"month": "Month", "net_dividends": "Net dividends (€)"},
-            color_discrete_sequence=[CATEGORICAL[2]],
+            color_discrete_sequence=[CATEGORICAL[0]],
         )
         monthly_net_chart.update_layout(
             showlegend=False,
@@ -202,7 +202,7 @@ with left_column:
             y="name",
             orientation="h",
             labels={"net_dividends": "Net dividends (€)", "name": "Asset"},
-            color_discrete_sequence=[CATEGORICAL[2]],
+            color_discrete_sequence=[CATEGORICAL[0]],
         )
         top_assets_chart.update_xaxes(
             tickprefix="€",
@@ -249,7 +249,7 @@ with right_column:
             showarrow=False,
             font=dict(
                 size=15,
-                color="#e6eaf0",
+                color="#17162a",
             ),
         )
         show_chart(distribution_chart, height=320)

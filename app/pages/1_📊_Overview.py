@@ -23,10 +23,11 @@ from utils.overview import (
 )
 from utils.styling import setup_page
 
-ACCENT = "#42dca1"
-MARKET_VALUE = "#8a96a8"
-SLICE_COLORS = {"ETFs": "#42dca1", "Stocks": "#73a8fa", "Crypto": "#bea0ff", "Cash": "#435165"}
-EXTRA_SLICE_COLORS = ["#f2b857", "#ff9d7a", "#7fd4e8"]
+ACCENT = "#7c5cfc"
+MARKET_VALUE = "#a3a1b5"
+SURFACE = "#ffffff"
+SLICE_COLORS = {"ETFs": "#7c5cfc", "Stocks": "#b9a8ff", "Crypto": "#2e2a47", "Cash": "#dcd5fb"}
+EXTRA_SLICE_COLORS = ["#8e8aa3", "#c9c6d6", "#5b3fd9"]
 TAG_CLASSES = {
     "Buy": "tag-buy",
     "Savings plan": "tag-plan",
@@ -47,11 +48,26 @@ def eur(value, signed=False):
     return f"{sign}€{abs(value):,.2f}"
 
 
-def kpi_card(label, value, context, tone=""):
+def money_html(text):
+    """Dim the cents, so the whole euros carry the number."""
+    whole, dot, cents = text.rpartition(".")
+    return f'{whole}<span class="cents">.{cents}</span>' if dot else text
+
+
+def kpi_card(label, value, context, icon, color, delta=None, tone=""):
+    """A KPI card. `delta` is shown as a green/red pill in front of the context."""
+    pill = ""
+    if delta is not None:
+        arrow = "↑" if tone == "positive" else "↓" if tone == "negative" else ""
+        pill = f'<span class="pill {tone}">{arrow} {delta}</span>'
+    context_tone = tone if delta is None else ""
     return (
-        f'<div class="kpi-card"><div class="kpi-label">{label}</div>'
-        f'<div class="kpi-value">{value}</div>'
-        f'<div class="kpi-context {tone}">{context}</div></div>'
+        f'<div class="kpi-card"><div class="kpi-head"><span class="kpi-label">{label}</span>'
+        f'<span class="kpi-icon {color} icon-{icon}" aria-hidden="true"></span></div>'
+        f'<div class="kpi-value">{money_html(value)}</div>'
+        f'<div class="kpi-foot">{pill}'
+        f'<span class="kpi-context {context_tone}">{context}</span></div>'
+        "</div>"
     )
 
 
@@ -98,8 +114,9 @@ start = period_start(period, earliest_date, latest_date)
 with heading:
     st.markdown(
         '<div class="dashboard-heading">'
-        f'<div class="eyebrow">{start:%b %Y} – {latest_date:%b %Y}</div>'
-        "<h1>Overview</h1></div>",
+        "<h1>Overview</h1>"
+        f'<div class="subtitle">Your portfolio from {start:%b %Y} to {latest_date:%b %Y}</div>'
+        "</div>",
         unsafe_allow_html=True,
     )
 
@@ -144,27 +161,28 @@ period_realised = realised["profit_loss_after_tax"].sum()
 asset_classes = open_positions["asset_class"].nunique()
 
 # ---------------------------------------------------------------- KPIs
+dividend_delta = None
 if trailing_dividends > 0 and cost_basis > 0:
-    dividend_context, dividend_tone = (
-        f"+{trailing_dividends / cost_basis:.1%} yield on cost (12m)",
-        "positive",
-    )
+    dividend_delta = f"{trailing_dividends / cost_basis:.1%}"
+    dividend_context, dividend_tone = "yield on cost (12m)", "positive"
 else:
     dividend_context, dividend_tone = "No dividends in the last 12 months", ""
 
+value_delta = None
 if unpriced_positions == len(open_positions):
     value_context, value_tone = "No prices available, valued at cost", ""
 else:
     change = unrealised / cost_basis if cost_basis else 0
-    value_context = f"{eur(unrealised, signed=True)} ({change:+.1%}) unrealised"
+    value_delta = f"{abs(change):.1%}"
+    value_context = f"{eur(unrealised, signed=True)} unrealised"
     value_tone = "positive" if unrealised >= 0 else "negative"
     if unpriced_positions:
-        value_context += f" · {unpriced_positions} at cost"
+        value_context += f", {unpriced_positions} at cost"
 
 if realised.empty:
     realised_context, realised_tone = "No sells in this period", ""
 else:
-    realised_context = f"After tax · {len(realised)} sell{'s' if len(realised) != 1 else ''}"
+    realised_context = f"After tax, {len(realised)} sell{'s' if len(realised) != 1 else ''}"
     realised_tone = "positive" if period_realised >= 0 else "negative"
 
 if cash >= 0:
@@ -175,19 +193,39 @@ else:
 
 st.markdown(
     '<div class="kpi-grid">'
-    + kpi_card("Portfolio value", eur(portfolio_value), value_context, value_tone)
-    + kpi_card("Cash", eur(cash), cash_context, cash_tone)
-    + kpi_card("Dividends received", eur(period_dividends), dividend_context, dividend_tone)
+    + kpi_card(
+        "Portfolio value",
+        eur(portfolio_value),
+        value_context,
+        "wallet",
+        "violet",
+        value_delta,
+        value_tone,
+    )
+    + kpi_card("Cash", eur(cash), cash_context, "cash", "blue", tone=cash_tone)
+    + kpi_card(
+        "Dividends received",
+        eur(period_dividends),
+        dividend_context,
+        "coins",
+        "green",
+        dividend_delta,
+        dividend_tone,
+    )
     + kpi_card(
         "Assets held",
         f"{len(open_positions)}",
         f"Across {asset_classes} asset class{'es' if asset_classes != 1 else ''}",
+        "layers",
+        "amber",
     )
     + kpi_card(
         "Realised P/L",
         eur(period_realised, signed=True),
         realised_context,
-        realised_tone,
+        "trend",
+        "pink",
+        tone=realised_tone,
     )
     + "</div>",
     unsafe_allow_html=True,
@@ -237,7 +275,7 @@ with chart_col, st.container(border=True, key="invested_card", height="stretch")
             fill="tozeroy",
             fillgradient=dict(
                 type="vertical",
-                colorscale=[[0, "rgba(66,220,161,0)"], [1, "rgba(66,220,161,.28)"]],
+                colorscale=[[0, "rgba(124,92,252,0)"], [1, "rgba(124,92,252,.22)"]],
             ),
             hovertemplate="€%{y:,.2f}<extra>Invested</extra>",
         )
@@ -247,7 +285,7 @@ with chart_col, st.container(border=True, key="invested_card", height="stretch")
             x=[window.index[-1]],
             y=[window.iloc[-1]],
             mode="markers",
-            marker=dict(color=ACCENT, size=8, line=dict(color="#121923", width=2)),
+            marker=dict(color=ACCENT, size=10, line=dict(color=SURFACE, width=3)),
             hoverinfo="skip",
         )
     )
@@ -287,13 +325,23 @@ with allocation_col, st.container(border=True, key="allocation_card", height="st
                 hole=0.72,
                 sort=False,
                 direction="clockwise",
-                marker=dict(colors=allocation["color"], line=dict(color="#121923", width=3)),
+                marker=dict(colors=allocation["color"], line=dict(color=SURFACE, width=3)),
                 textinfo="none",
                 hovertemplate="%{label}<br>€%{value:,.2f} · %{percent}<extra></extra>",
             )
         )
         donut.update_layout(
-            **TRANSPARENT, height=150, showlegend=False, margin=dict(l=0, r=0, t=0, b=0)
+            **TRANSPARENT, height=170, showlegend=False, margin=dict(l=0, r=0, t=0, b=0)
+        )
+        donut.add_annotation(
+            text=(
+                "<span style='font-size:10px;color:#716d86'>Total</span><br>"
+                f"<b>€{allocation['value'].sum():,.0f}</b>"
+            ),
+            x=0.5,
+            y=0.5,
+            showarrow=False,
+            font=dict(size=14, color="#17162a"),
         )
         st.plotly_chart(donut, **CHART_OPTIONS)
     with legend_col:

@@ -1,29 +1,38 @@
 :root {
     /* Surfaces */
-    --bg-base:       #090d12;
-    --bg-sidebar:    #10151d;
-    --bg-card:       #121923;
-    --bg-card-hover: #18212d;
+    --bg-base:       #f1eefe;   /* lavender page */
+    --bg-sidebar:    #ffffff;
+    --bg-card:       #ffffff;
+    --bg-card-hover: #f7f5ff;
+    --bg-soft:       #f4f1ff;   /* table heads, tracks, chips */
 
     /* Lines */
-    --border:       #222c39;
-    --border-hover: #344254;
+    --border:       #e7e3f5;
+    --border-hover: #d3ccf0;
 
-    /* Text — exactly three steps. All clear 4.5:1 on the card surface. */
-    --text-primary:   #e6eaf0;
-    --text-secondary: #9aa4b2;   /* 7.26:1 */
-    --text-muted:     #7f8998;   /* 5.17:1 — do not go darker */
+    /* Text — three steps, all above 4.5:1 on white. */
+    --text-primary:   #17162a;
+    --text-secondary: #5e5b73;
+    --text-muted:     #716d86;
+
+    /* Brand */
+    --accent:        #7c5cfc;
+    --accent-strong: #6a48f2;
+    --accent-light:  #b9a8ff;
+    --accent-soft:   #ede8ff;
 
     /* Semantic (P/L, deltas) */
-    --accent:   #42dca1;
-    --positive: #42dca1;
-    --negative: #ff647c;
-    --midpoint: #64748b;
+    --positive:      #15803d;
+    --positive-soft: #e3f6ea;
+    --negative:      #d42a3a;
+    --negative-soft: #fde9eb;
+    --midpoint:      #a3a1b5;
 
     /* Rhythm */
-    --radius-sm: 10px;
-    --radius-md: 14px;
-    --radius-lg: 20px;
-    --shadow: 0 4px 20px rgba(0, 0, 0, 0.18);
+    --radius-sm:   12px;
+    --radius-md:   22px;
+    --radius-lg:   28px;
+    --radius-pill: 999px;
+    --shadow:      0 1px 2px rgba(23, 22, 42, .04);
     --ease: 160ms cubic-bezier(0.2, 0, 0.2, 1);
 }

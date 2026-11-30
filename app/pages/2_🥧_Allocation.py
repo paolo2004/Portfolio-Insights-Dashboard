@@ -102,7 +102,7 @@ with col2:
         st.markdown("### Allocation by asset class")
         asset_class = invested_assets.groupby("asset_class", as_index=False)["total_invested"].sum()
         figure = px.pie(asset_class, names="asset_class", values="total_invested", hole=0.68)
-        figure.update_traces(marker=dict(line=dict(color="#10151d", width=2)))
+        figure.update_traces(marker=dict(line=dict(color="#ffffff", width=2)))
         show_chart(figure)
 
 col1, col2 = st.columns(2)
@@ -140,7 +140,7 @@ with columns[0]:
             hole=0.68,
         )
         country_figure.update_traces(
-            marker=dict(line=dict(color="#10151d", width=2)),
+            marker=dict(line=dict(color="#ffffff", width=2)),
         )
         show_chart(country_figure)
 
