@@ -98,7 +98,7 @@ with col5:
 
 left_column, right_column = st.columns(2)
 
-with left_column, st.container(border=True):
+with left_column, st.container(border=True, key="glow_green_by_period"):
     # A single year reads best by month; all years together by year.
     if selected_year == "All years":
         st.markdown("### Realised P/L by year")
@@ -128,7 +128,7 @@ with left_column, st.container(border=True):
     figure.update_yaxes(tickprefix="€", tickformat=",.0f")
     show_chart(figure, height=380)
 
-with right_column, st.container(border=True):
+with right_column, st.container(border=True, key="glow_coral_by_asset"):
     st.markdown("### Realised P/L by asset")
     st.caption("Assets ranked by their total profit or loss after tax.")
 

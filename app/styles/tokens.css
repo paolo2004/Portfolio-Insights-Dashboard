@@ -1,29 +1,43 @@
 :root {
-    /* Surfaces */
-    --bg-base:       #090d12;
-    --bg-sidebar:    #10151d;
-    --bg-card:       #121923;
-    --bg-card-hover: #18212d;
+    /* Frame and surfaces: a dark panel sitting on a light mint page. */
+    --bg-frame:      #bcddd6;
+    --bg-base:       #222222;
+    --bg-sidebar:    #1b1b1b;
+    --bg-card:       #1e1e1e;
+    --bg-card-hover: #262626;
+    --bg-input:      #1a1a1a;
 
     /* Lines */
-    --border:       #222c39;
-    --border-hover: #344254;
+    --border:       #2e2e2e;
+    --border-hover: #3c3c3c;
 
-    /* Text — exactly three steps. All clear 4.5:1 on the card surface. */
-    --text-primary:   #e6eaf0;
-    --text-secondary: #9aa4b2;   /* 7.26:1 */
-    --text-muted:     #7f8998;   /* 5.17:1 — do not go darker */
+    /* Text — three steps. */
+    --text-primary:   #ffffff;
+    --text-secondary: #9a9a9a;
+    --text-muted:     #6e6e6e;
+
+    /* Chart and icon colours: every chart on a page gets its own one. */
+    --green:  #1fc98e;
+    --yellow: #f8d349;
+    --blue:   #4f9cf7;
+    --peach:  #f6c19a;
+    --violet: #a78bfa;
+    --coral:  #f28db2;
+
+    /* Main action colour */
+    --accent:       var(--yellow);
+    --accent-hover: #ffe170;
+    --on-accent:    #1b1b1b;
 
     /* Semantic (P/L, deltas) */
-    --accent:   #42dca1;
-    --positive: #42dca1;
-    --negative: #ff647c;
-    --midpoint: #64748b;
+    --positive: var(--green);
+    --negative: #f26d6d;
+    --midpoint: #6e6e6e;
 
     /* Rhythm */
-    --radius-sm: 10px;
-    --radius-md: 14px;
-    --radius-lg: 20px;
-    --shadow: 0 4px 20px rgba(0, 0, 0, 0.18);
+    --radius-sm:    10px;
+    --radius-md:    16px;
+    --radius-lg:    22px;
+    --radius-frame: 28px;
     --ease: 160ms cubic-bezier(0.2, 0, 0.2, 1);
 }

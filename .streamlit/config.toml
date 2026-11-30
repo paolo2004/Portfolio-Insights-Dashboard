@@ -1,11 +1,15 @@
 [theme]
 base = "dark"
-primaryColor = "#42DCA1"
-backgroundColor = "#090D12"
-secondaryBackgroundColor = "#121923"
-textColor = "#E6EAF0"
-linkColor = "#73A6FF"
-font = "sans serif"
-baseRadius = "medium"
-borderColor = "#222C39"
-showSidebarBorder = true
+primaryColor = "#F8D349"
+backgroundColor = "#222222"
+secondaryBackgroundColor = "#1E1E1E"
+textColor = "#FFFFFF"
+linkColor = "#F8D349"
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+baseRadius = "large"
+borderColor = "#2E2E2E"
+showSidebarBorder = false
+
+[theme.sidebar]
+backgroundColor = "#1B1B1B"
+secondaryBackgroundColor = "#1E1E1E"

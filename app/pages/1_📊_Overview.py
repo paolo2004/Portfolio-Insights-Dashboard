@@ -3,6 +3,7 @@ import html
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
+from utils.chart import BLUE, CARD, CORAL, GREEN, PEACH, VIOLET, YELLOW, fade
 from utils.data_source import import_dialog
 from utils.import_data import check_if_data_loaded, validate_data
 from utils.metrics import (
@@ -23,10 +24,10 @@ from utils.overview import (
 )
 from utils.styling import setup_page
 
-ACCENT = "#42dca1"
-MARKET_VALUE = "#8a96a8"
-SLICE_COLORS = {"ETFs": "#42dca1", "Stocks": "#73a8fa", "Crypto": "#bea0ff", "Cash": "#435165"}
-EXTRA_SLICE_COLORS = ["#f2b857", "#ff9d7a", "#7fd4e8"]
+INVESTED = GREEN
+MARKET_VALUE = YELLOW
+SLICE_COLORS = {"ETFs": BLUE, "Stocks": PEACH, "Crypto": GREEN, "Cash": YELLOW}
+EXTRA_SLICE_COLORS = [VIOLET, CORAL, "#8a8a8a"]
 TAG_CLASSES = {
     "Buy": "tag-buy",
     "Savings plan": "tag-plan",
@@ -47,10 +48,19 @@ def eur(value, signed=False):
     return f"{sign}€{abs(value):,.2f}"
 
 
-def kpi_card(label, value, context, tone=""):
+def kpi_card(label, value, context, icon, color, tone=""):
+    """A KPI card: round icon, label, value with a trend arrow, context line.
+
+    `color` names the card's icon and corner-glow colour; `tone` ("positive" or
+    "negative") colours the context line and picks the trend arrow.
+    """
+    trend = {"positive": "up", "negative": "down"}.get(tone)
+    arrow = f'<span class="kpi-trend {trend}" aria-hidden="true"></span>' if trend else ""
     return (
-        f'<div class="kpi-card"><div class="kpi-label">{label}</div>'
-        f'<div class="kpi-value">{value}</div>'
+        f'<div class="kpi-card tone-{color}">'
+        f'<span class="kpi-icon icon-{icon}" aria-hidden="true"></span>'
+        f'<div class="kpi-label">{label}</div>'
+        f'<div class="kpi-row"><span class="kpi-value">{value}</span>{arrow}</div>'
         f'<div class="kpi-context {tone}">{context}</div></div>'
     )
 
@@ -175,18 +185,31 @@ else:
 
 st.markdown(
     '<div class="kpi-grid">'
-    + kpi_card("Portfolio value", eur(portfolio_value), value_context, value_tone)
-    + kpi_card("Cash", eur(cash), cash_context, cash_tone)
-    + kpi_card("Dividends received", eur(period_dividends), dividend_context, dividend_tone)
+    + kpi_card(
+        "Portfolio value", eur(portfolio_value), value_context, "wallet", "peach", value_tone
+    )
+    + kpi_card("Cash", eur(cash), cash_context, "cash", "blue", cash_tone)
+    + kpi_card(
+        "Dividends received",
+        eur(period_dividends),
+        dividend_context,
+        "coins",
+        "green",
+        dividend_tone,
+    )
     + kpi_card(
         "Assets held",
         f"{len(open_positions)}",
         f"Across {asset_classes} asset class{'es' if asset_classes != 1 else ''}",
+        "layers",
+        "yellow",
     )
     + kpi_card(
         "Realised P/L",
         eur(period_realised, signed=True),
         realised_context,
+        "trend",
+        "violet",
         realised_tone,
     )
     + "</div>",
@@ -197,11 +220,11 @@ st.markdown(
 chart_col, allocation_col = st.columns([1.85, 1], gap="medium")
 
 with chart_col, st.container(border=True, key="invested_card", height="stretch"):
-    legend = f'<span class="legend-item"><i style="background:{ACCENT}"></i>Invested</span>'
+    legend = f'<span class="legend-item"><i style="background:{INVESTED}"></i>Invested</span>'
     if market_value is not None:
         legend += (
             '<span class="legend-item">'
-            f'<i class="dashed" style="border-color:{MARKET_VALUE}"></i>Market value</span>'
+            f'<i style="background:{MARKET_VALUE}"></i>Market value</span>'
         )
     st.markdown(
         '<div class="card-header"><h3>Invested capital</h3>'
@@ -223,7 +246,12 @@ with chart_col, st.container(border=True, key="invested_card", height="stretch")
                 y=market_value.reindex(window.index),
                 name="Market value",
                 mode="lines",
-                line=dict(color=MARKET_VALUE, width=1.4, dash="dot"),
+                line=dict(color=MARKET_VALUE, width=2.2, shape="spline", smoothing=0.8),
+                fill="tozeroy",
+                fillgradient=dict(
+                    type="vertical",
+                    colorscale=[[0, fade(MARKET_VALUE, 0)], [1, fade(MARKET_VALUE, 0.12)]],
+                ),
                 hovertemplate="€%{y:,.2f}<extra>Market value</extra>",
             )
         )
@@ -233,11 +261,11 @@ with chart_col, st.container(border=True, key="invested_card", height="stretch")
             y=invested_points,
             name="Invested",
             mode="lines",
-            line=dict(color=ACCENT, width=2.2),
+            line=dict(color=INVESTED, width=2.4, shape="spline", smoothing=0.8),
             fill="tozeroy",
             fillgradient=dict(
                 type="vertical",
-                colorscale=[[0, "rgba(66,220,161,0)"], [1, "rgba(66,220,161,.28)"]],
+                colorscale=[[0, fade(INVESTED, 0)], [1, fade(INVESTED, 0.3)]],
             ),
             hovertemplate="€%{y:,.2f}<extra>Invested</extra>",
         )
@@ -247,7 +275,7 @@ with chart_col, st.container(border=True, key="invested_card", height="stretch")
             x=[window.index[-1]],
             y=[window.iloc[-1]],
             mode="markers",
-            marker=dict(color=ACCENT, size=8, line=dict(color="#121923", width=2)),
+            marker=dict(color="#ffffff", size=7, line=dict(color=INVESTED, width=2)),
             hoverinfo="skip",
         )
     )
@@ -287,13 +315,20 @@ with allocation_col, st.container(border=True, key="allocation_card", height="st
                 hole=0.72,
                 sort=False,
                 direction="clockwise",
-                marker=dict(colors=allocation["color"], line=dict(color="#121923", width=3)),
+                marker=dict(colors=allocation["color"], line=dict(color=CARD, width=3)),
                 textinfo="none",
                 hovertemplate="%{label}<br>€%{value:,.2f} · %{percent}<extra></extra>",
             )
         )
         donut.update_layout(
-            **TRANSPARENT, height=150, showlegend=False, margin=dict(l=0, r=0, t=0, b=0)
+            **TRANSPARENT, height=170, showlegend=False, margin=dict(l=0, r=0, t=0, b=0)
+        )
+        donut.add_annotation(
+            text=f"<b>€{allocation['value'].sum():,.0f}</b>",
+            x=0.5,
+            y=0.5,
+            showarrow=False,
+            font=dict(size=15, color="#ffffff"),
         )
         st.plotly_chart(donut, **CHART_OPTIONS)
     with legend_col:

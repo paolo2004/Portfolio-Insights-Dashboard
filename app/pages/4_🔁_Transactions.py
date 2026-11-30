@@ -1,6 +1,6 @@
 import plotly.express as px
 import streamlit as st
-from utils.chart import CATEGORICAL, DIVERGING, show_chart
+from utils.chart import CARD, CATEGORICAL, DIVERGING, VIOLET, show_chart
 from utils.import_data import (
     check_if_data_loaded,
     validate_data,
@@ -130,7 +130,7 @@ GROUP_COLORS = {g: CATEGORICAL[i % len(CATEGORICAL)] for i, g in enumerate(GROUP
 
 left_column, right_column = st.columns(2)
 with left_column:
-    with st.container(border=True):
+    with st.container(border=True, key="glow_blue_over_time"):
         st.markdown("### Transactions over time")
         st.caption("Monthly transaction count by type.")
 
@@ -169,7 +169,7 @@ with left_column:
 # CASH FLOW
 # ---------------------------------------------------------
 with right_column:
-    with st.container(border=True):
+    with st.container(border=True, key="glow_green_cash_flow"):
         st.markdown("### Cash flow")
         st.caption("Net monthly cash movement after fees and taxes.")
 
@@ -199,7 +199,7 @@ with right_column:
 # ---------------------------------------------------------
 breakdown_col1, breakdown_col2 = st.columns(2)
 with breakdown_col1:
-    with st.container(border=True):
+    with st.container(border=True, key="glow_peach_breakdown"):
         st.markdown("### Transaction breakdown")
         st.caption("Share of each transaction type.")
 
@@ -214,14 +214,14 @@ with breakdown_col1:
             names="type",
             hole=0.68,
         )
-        figure.update_traces(marker=dict(line=dict(color="#10151d", width=2)))
+        figure.update_traces(marker=dict(line=dict(color=CARD, width=2)))
         figure.update_layout(
             legend=dict(orientation="h", yanchor="top", y=-0.12, x=0, title=None),
         )
         show_chart(figure)
 
 with breakdown_col2:
-    with st.container(border=True):
+    with st.container(border=True, key="glow_violet_by_class"):
         st.markdown("### Transactions by asset class")
         st.caption("How many transactions each asset class accounts for.")
 
@@ -240,7 +240,7 @@ with breakdown_col2:
                     "count": "Transactions",
                 },
             )
-            figure.update_traces(marker_color=CATEGORICAL[0])
+            figure.update_traces(marker_color=VIOLET)
             show_chart(figure)
         else:
             st.info("No buy or sell transactions for the selected filters.")

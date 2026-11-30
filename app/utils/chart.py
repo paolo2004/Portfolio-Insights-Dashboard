@@ -8,38 +8,53 @@ import plotly.graph_objects as go
 import plotly.io as pio
 import streamlit as st
 
-# Categorical slots, in fixed order. Validated against the card surface
-# (#10151d) in dark mode: worst adjacent CVD deltaE 9.1, worst normal-vision
-# deltaE 19.2, all slots inside the dark lightness band and above 3:1 contrast.
-#
-# Assign these in order and never cycle past slot 8. Only the first THREE are
-# safe when every colour is compared against every other (pie/donut) - past
-# that, use a sorted bar chart instead.
-CATEGORICAL = [
-    "#4c8dff",  # blue
-    "#b8d3f8",  # light blue
-    "#d95926",  # orange
-    "#2aa877",  # green
-    "#c98500",  # yellow
-    "#d55181",  # magenta
-    "#008300",  # deep green
-    "#9085e9",  # violet
-    "#e66767",  # red
-]
+# The six chart colours. Every single-colour chart on a page uses a different
+# one of these, so no two charts on the same page look alike.
+GREEN = "#1fc98e"
+YELLOW = "#f8d349"
+BLUE = "#4f9cf7"
+PEACH = "#f6c19a"
+VIOLET = "#a78bfa"
+CORAL = "#f28db2"
 
-# Semantic colours for profit/loss. These sit outside the categorical band on
-# purpose: they encode meaning, not identity, and are never used as series 4.
-POSITIVE = "#32c48d"
-NEGATIVE = "#ff647c"
-MIDPOINT = "#64748b"
+# Order for multi-series charts and donuts, starting like the reference donut
+# (blue, peach, green, yellow). The two greys only appear past six slices.
+CATEGORICAL = [BLUE, PEACH, GREEN, YELLOW, VIOLET, CORAL, "#8a8a8a", "#cfcfcf"]
+
+# Semantic colours for profit/loss: they encode meaning, not identity.
+POSITIVE = GREEN
+NEGATIVE = "#f26d6d"
+MIDPOINT = "#6e6e6e"
 
 # Red -> grey -> green reads as a loss/gain axis. It is only legible because
 # the charts using it also encode the sign by position (bars diverge from
 # zero), so colour is reinforcement rather than the sole channel.
 DIVERGING = [NEGATIVE, MIDPOINT, POSITIVE]
 
-TEXT_SECONDARY = "#9aa4b2"
-GRID = "rgba(255,255,255,0.06)"
+CARD = "#1e1e1e"  # card surface, also used to separate donut slices
+TEXT_PRIMARY = "#ffffff"
+TEXT_SECONDARY = "#9a9a9a"
+GRID = "rgba(255,255,255,0.08)"
+
+
+def fade(color, alpha):
+    """A hex colour as rgba with the given opacity."""
+    color = color.lstrip("#")
+    red, green, blue = (int(color[i : i + 2], 16) for i in (0, 2, 4))
+    return f"rgba({red},{green},{blue},{alpha})"
+
+
+def smooth_area(fig, color):
+    """Draw line traces as smoothed curves with a fading fill, like the reference."""
+    fig.update_traces(
+        line=dict(color=color, width=2.4, shape="spline", smoothing=0.8),
+        fill="tozeroy",
+        fillgradient=dict(
+            type="vertical",
+            colorscale=[[0, fade(color, 0)], [1, fade(color, 0.3)]],
+        ),
+    )
+    return fig
 
 
 def register_chart_theme():
@@ -50,11 +65,12 @@ def register_chart_theme():
                 paper_bgcolor="rgba(0,0,0,0)",
                 plot_bgcolor="rgba(0,0,0,0)",
                 colorway=CATEGORICAL,
-                font=dict(color=TEXT_SECONDARY, size=12),
+                font=dict(color=TEXT_SECONDARY, size=12, family="Inter, sans-serif"),
                 margin=dict(l=10, r=10, t=10, b=10),
                 hoverlabel=dict(
-                    bgcolor="#131a23",
-                    bordercolor="rgba(255,255,255,0.12)",
+                    bgcolor=CARD,
+                    bordercolor="#3c3c3c",
+                    font=dict(color=TEXT_PRIMARY),
                 ),
                 legend=dict(
                     title=None,
@@ -64,10 +80,11 @@ def register_chart_theme():
                     xanchor="left",
                     x=0,
                 ),
-                xaxis=dict(showgrid=False, zeroline=False),
+                xaxis=dict(showgrid=False, zeroline=False, linecolor=GRID),
                 yaxis=dict(
                     gridcolor=GRID,
-                    zerolinecolor="rgba(255,255,255,0.12)",
+                    griddash="dot",
+                    zerolinecolor="rgba(255,255,255,0.14)",
                 ),
                 colorscale=dict(diverging=DIVERGING),
             )
@@ -77,7 +94,8 @@ def register_chart_theme():
 
 def style_chart(fig, height=350):
     """Apply the per-figure settings the template cannot carry."""
-    fig.update_layout(height=height)
+    # Streamlit injects its own plot background, so clear it on each figure.
+    fig.update_layout(height=height, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)")
     return fig
 
 
@@ -90,6 +108,8 @@ def show_chart(fig, height=350, key=None):
     st.plotly_chart(
         style_chart(fig, height),
         width="stretch",
+        # theme=None lets the app-wide Plotly template apply instead of Streamlit's.
+        theme=None,
         config={"displayModeBar": False},
         key=key,
     )

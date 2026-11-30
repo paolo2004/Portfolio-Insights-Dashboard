@@ -1,7 +1,7 @@
 import numpy as np
 import plotly.express as px
 import streamlit as st
-from utils.chart import CATEGORICAL, show_chart
+from utils.chart import BLUE, CARD, GREEN, PEACH, VIOLET, YELLOW, show_chart, smooth_area
 from utils.import_data import check_if_data_loaded, validate_data
 from utils.metrics import (
     add_country_column,
@@ -70,7 +70,7 @@ sector_allocation = calculate_sector_allocation(invested_assets)
 country_allocation = calculate_country_allocation(invested_assets)
 
 
-def allocation_bar(data, value_column, label_column, value_title, key, height=350):
+def allocation_bar(data, value_column, label_column, value_title, key, color, height=350):
     """Sorted horizontal bar - the readable form for many close-valued shares."""
     figure = px.bar(
         data.sort_values(value_column, ascending=True),
@@ -79,14 +79,14 @@ def allocation_bar(data, value_column, label_column, value_title, key, height=35
         orientation="h",
         labels={label_column: "", value_column: value_title},
     )
-    figure.update_traces(marker_color=CATEGORICAL[0])
+    figure.update_traces(marker_color=color)
     show_chart(figure, height=height, key=key)
 
 
 col1, col2 = st.columns(2)
 
 with col1:
-    with st.container(border=True):
+    with st.container(border=True, key="glow_green_portfolio"):
         st.markdown("### Portfolio allocation")
         caption = "Net invested capital per asset, fees and taxes included."
         if not returned_assets.empty:
@@ -95,42 +95,48 @@ with col1:
                 "where sales returned more than was invested."
             )
         st.caption(caption)
-        allocation_bar(invested_assets, "total_invested", "name", "Invested (€)", "all_assets")
+        allocation_bar(
+            invested_assets, "total_invested", "name", "Invested (€)", "all_assets", GREEN
+        )
 
 with col2:
-    with st.container(border=True):
+    with st.container(border=True, key="glow_coral_classes"):
         st.markdown("### Allocation by asset class")
         asset_class = invested_assets.groupby("asset_class", as_index=False)["total_invested"].sum()
         figure = px.pie(asset_class, names="asset_class", values="total_invested", hole=0.68)
-        figure.update_traces(marker=dict(line=dict(color="#10151d", width=2)))
+        figure.update_traces(marker=dict(line=dict(color=CARD, width=2)))
         show_chart(figure)
 
 col1, col2 = st.columns(2)
 
 with col1:
-    with st.container(border=True):
+    with st.container(border=True, key="glow_yellow_stocks"):
         st.markdown("### Stock allocation")
 
         stock_allocation = invested_assets[invested_assets["asset_class"] == "STOCK"]
         if stock_allocation.empty:
             st.info("No stock transactions found.")
         else:
-            allocation_bar(stock_allocation, "total_invested", "name", "Invested (€)", "stocks")
+            allocation_bar(
+                stock_allocation, "total_invested", "name", "Invested (€)", "stocks", YELLOW
+            )
 
 with col2:
-    with st.container(border=True):
+    with st.container(border=True, key="glow_blue_crypto"):
         st.markdown("### Crypto allocation")
 
         crypto_allocation = invested_assets[invested_assets["asset_class"] == "CRYPTO"]
         if crypto_allocation.empty:
             st.info("No crypto transactions found.")
         else:
-            allocation_bar(crypto_allocation, "total_invested", "name", "Invested (€)", "crypto")
+            allocation_bar(
+                crypto_allocation, "total_invested", "name", "Invested (€)", "crypto", BLUE
+            )
 
 columns = st.columns(2)
 
 with columns[0]:
-    with st.container(border=True):
+    with st.container(border=True, key="glow_coral_countries"):
         st.markdown("### Allocation by country")
 
         country_figure = px.pie(
@@ -140,18 +146,18 @@ with columns[0]:
             hole=0.68,
         )
         country_figure.update_traces(
-            marker=dict(line=dict(color="#10151d", width=2)),
+            marker=dict(line=dict(color=CARD, width=2)),
         )
         show_chart(country_figure)
 
 with columns[1]:
-    with st.container(border=True):
+    with st.container(border=True, key="glow_peach_sectors"):
         st.markdown("### Allocation by sector")
-        allocation_bar(sector_allocation, "amount", "sector", "Invested (€)", "sectors")
+        allocation_bar(sector_allocation, "amount", "sector", "Invested (€)", "sectors", PEACH)
 
 col1, col2 = st.columns(2)
 with col1:
-    with st.container(border=True):
+    with st.container(border=True, key="glow_blue_table"):
         st.markdown("### Allocation by asset")
         display_columns = [
             "name",
@@ -185,7 +191,7 @@ with col1:
         )
 
 with col2:
-    with st.container(border=True):
+    with st.container(border=True, key="glow_violet_over_time"):
         st.markdown("### Allocation over time")
         st.caption("Net capital invested (+) or taken out through sales (−) on each trading day.")
 
@@ -199,7 +205,7 @@ with col2:
             y="total_invested",
             labels={"date": "", "total_invested": "Invested (€)"},
         )
-        figure.update_traces(line_width=2)
+        smooth_area(figure, VIOLET)
         show_chart(figure, height=400)
 
 with st.expander("Show All Transactions"):

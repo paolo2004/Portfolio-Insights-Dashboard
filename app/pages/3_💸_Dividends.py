@@ -1,7 +1,7 @@
 import pandas as pd
 import plotly.express as px
 import streamlit as st
-from utils.chart import CATEGORICAL, NEGATIVE, show_chart
+from utils.chart import BLUE, CARD, CORAL, GREEN, TEXT_PRIMARY, YELLOW, show_chart
 from utils.import_data import check_if_data_loaded, validate_data
 from utils.styling import setup_page
 
@@ -122,7 +122,7 @@ st.markdown(
 
 left_column, right_column = st.columns(2)
 with left_column:
-    with st.container(border=True):
+    with st.container(border=True, key="glow_green_monthly"):
         st.markdown("### Monthly net income")
 
         st.caption("Net dividend income received each month after taxes.")
@@ -131,7 +131,7 @@ with left_column:
             x="month",
             y="net_dividends",
             labels={"month": "Month", "net_dividends": "Net dividends (€)"},
-            color_discrete_sequence=[CATEGORICAL[2]],
+            color_discrete_sequence=[GREEN],
         )
         monthly_net_chart.update_layout(
             showlegend=False,
@@ -144,7 +144,7 @@ with left_column:
         show_chart(monthly_net_chart, height=400)
 
 with right_column:
-    with st.container(border=True):
+    with st.container(border=True, key="glow_blue_gross_tax"):
         st.markdown("### Gross dividends vs taxes")
         st.caption("Compare gross dividend income with taxes paid each month.")
 
@@ -159,8 +159,8 @@ with right_column:
                 "variable": "Metric",
             },
             color_discrete_map={
-                "gross_dividends": CATEGORICAL[0],
-                "taxes_paid": NEGATIVE,
+                "gross_dividends": BLUE,
+                "taxes_paid": CORAL,
             },
         )
         monthly_gross_tax_chart.for_each_trace(
@@ -191,7 +191,7 @@ st.markdown(
 left_column, right_column = st.columns([1.25, 1])
 
 with left_column:
-    with st.container(border=True):
+    with st.container(border=True, key="glow_yellow_top_assets"):
         st.markdown("### Top dividend-paying assets")
         st.caption("Assets contributing the most net dividend income.")
         top_assets = asset_summary.head(5).sort_values("net_dividends")
@@ -202,7 +202,7 @@ with left_column:
             y="name",
             orientation="h",
             labels={"net_dividends": "Net dividends (€)", "name": "Asset"},
-            color_discrete_sequence=[CATEGORICAL[2]],
+            color_discrete_sequence=[YELLOW],
         )
         top_assets_chart.update_xaxes(
             tickprefix="€",
@@ -211,7 +211,7 @@ with left_column:
         show_chart(top_assets_chart, height=320)
 
 with right_column:
-    with st.container(border=True):
+    with st.container(border=True, key="glow_peach_distribution"):
         st.markdown("### Income distribution")
         st.caption("Share of total net dividend income by asset.")
 
@@ -237,6 +237,7 @@ with right_column:
         distribution_chart.update_traces(
             textposition="inside",
             textinfo="percent",
+            marker=dict(line=dict(color=CARD, width=2)),
             hovertemplate="<b>%{label}</b><br>Net dividends: €%{value:,.2f}<extra></extra>",
         )
         distribution_chart.update_layout(
@@ -249,7 +250,7 @@ with right_column:
             showarrow=False,
             font=dict(
                 size=15,
-                color="#e6eaf0",
+                color=TEXT_PRIMARY,
             ),
         )
         show_chart(distribution_chart, height=320)

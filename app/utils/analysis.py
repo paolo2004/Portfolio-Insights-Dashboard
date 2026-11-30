@@ -2,7 +2,7 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 import yfinance as yf
-from utils.chart import show_chart
+from utils.chart import GREEN, show_chart, smooth_area
 from utils.ticker_lookup import _validate_yahoo_ticker
 
 PERIODS = {
@@ -245,6 +245,11 @@ def render_price_chart(history, display_name, currency):
         labels={"Date": "Date", "Close": f"Price ({currency})"},
     )
     figure.update_layout(hovermode="x unified")
+    smooth_area(figure, GREEN)
+    # The fill reaches down to zero; keep the axis on the price range so the line keeps its detail.
+    low, high = chart_data["Close"].min(), chart_data["Close"].max()
+    padding = (high - low) * 0.05 or abs(high) * 0.05 or 1
+    figure.update_yaxes(range=[low - padding, high + padding])
     show_chart(figure, height=500)
 
 

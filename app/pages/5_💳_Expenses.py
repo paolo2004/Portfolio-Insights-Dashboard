@@ -1,6 +1,6 @@
 import plotly.express as px
 import streamlit as st
-from utils.chart import CATEGORICAL, show_chart
+from utils.chart import BLUE, PEACH, show_chart, smooth_area
 from utils.import_data import check_if_data_loaded, validate_data
 from utils.styling import setup_page
 
@@ -29,7 +29,7 @@ col4.metric("Total taxes", f"€{expenses['tax'].sum():,.2f}")
 col1, col2 = st.columns([0.6, 0.4])
 
 with col1:
-    with st.container(border=True):
+    with st.container(border=True, key="glow_peach_over_time"):
         st.markdown("### Expenses over time")
         st.caption("Total card spending per month.")
 
@@ -40,11 +40,11 @@ with col1:
             y="amount",
             labels={"month": "", "amount": "Expenses (€)"},
         )
-        figure.update_traces(line_width=2)
+        smooth_area(figure, PEACH)
         show_chart(figure, height=400)
 
 with col2:
-    with st.container(border=True):
+    with st.container(border=True, key="glow_blue_merchants"):
         st.markdown("### Top merchants")
         st.caption("The ten merchants you spent the most with.")
 
@@ -64,7 +64,7 @@ with col2:
             orientation="h",
             labels={"name": "", "total_expenses": "Spent (€)"},
         )
-        figure.update_traces(marker_color=CATEGORICAL[0])
+        figure.update_traces(marker_color=BLUE)
         show_chart(figure, height=400)
 
 with st.expander("View detailed expenses data"):
